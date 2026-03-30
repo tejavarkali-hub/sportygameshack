@@ -29,28 +29,28 @@ export function RoundIntro({ round, clutchMode, onBegin }: RoundIntroProps) {
 
   return (
     <motion.div
-      className="mx-auto max-w-4xl rounded-2xl border border-slate-600/55 bg-slate-900/86 p-6 text-center"
+      className="mx-auto max-w-5xl rounded-2xl border border-slate-600/55 bg-slate-900/86 p-8 text-center sm:p-10"
       initial={{ opacity: 0, scale: 0.97 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.36 }}
     >
-      <p className="text-sm uppercase tracking-[0.22em] text-slate-300">Round {round.roundNumber}</p>
-      <h2 className="mt-2 text-4xl font-semibold text-white sm:text-5xl">{sport.name}</h2>
+      <p className="text-base uppercase tracking-[0.22em] text-slate-300">Round {round.roundNumber}</p>
+      <h2 className="mt-3 text-5xl font-semibold text-white sm:text-6xl">{sport.name}</h2>
 
-      <div className="mx-auto mt-4 max-w-xl rounded-xl border border-cyan-400/35 bg-cyan-500/10 p-4 text-left">
-        <p className="text-xs uppercase tracking-[0.16em] text-cyan-200">Modifier: {modifier.name}</p>
-        <p className="mt-1 text-sm font-medium text-slate-100">{modifier.description}</p>
-        <p className="text-xs text-slate-300">{modifier.flavor}</p>
+      <div className="mx-auto mt-5 max-w-2xl rounded-xl border border-cyan-400/35 bg-cyan-500/10 p-5 text-left">
+        <p className="text-sm uppercase tracking-[0.16em] text-cyan-200">Modifier: {modifier.name}</p>
+        <p className="mt-1 text-base font-medium text-slate-100">{modifier.description}</p>
+        <p className="text-sm text-slate-300">{modifier.flavor}</p>
       </div>
 
-      <div className="mx-auto mt-4 max-w-xl rounded-xl border border-slate-700 bg-slate-800/60 p-4 text-left">
-        <p className="text-xs uppercase tracking-[0.16em] text-slate-400">Controls</p>
-        <p className="text-sm text-slate-100">{sport.controls}</p>
-        <p className="mt-1 text-sm text-slate-300">{sport.tutorial[0]} {sport.tutorial[1]}</p>
+      <div className="mx-auto mt-4 max-w-2xl rounded-xl border border-slate-700 bg-slate-800/60 p-5 text-left">
+        <p className="text-sm uppercase tracking-[0.16em] text-slate-400">Controls</p>
+        <p className="text-base text-slate-100">{sport.controls}</p>
+        <p className="mt-1 text-base text-slate-300">{sport.tutorial[0]} {sport.tutorial[1]}</p>
       </div>
 
       {clutchMode ? (
-        <p className="mt-4 text-sm font-semibold uppercase tracking-[0.18em] text-rose-200 animate-pulse">
+        <p className="mt-5 text-base font-semibold uppercase tracking-[0.18em] text-rose-200 animate-pulse">
           Clutch pressure is active
         </p>
       ) : null}

@@ -28,39 +28,41 @@ export function RoundResults({ result, competitors, eliminated, onContinue }: Ro
     <motion.div
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
-      className="mx-auto max-w-5xl space-y-4"
+      className="mx-auto w-full max-w-6xl space-y-5"
     >
-      <Card className="border-cyan-400/30 bg-slate-900/82">
+      <Card className="mx-auto w-full max-w-5xl border-cyan-400/30 bg-slate-900/82">
         <CardHeader>
-          <CardTitle className="text-2xl text-white">Round {result.config.roundNumber} Results</CardTitle>
+          <CardTitle className="text-center text-3xl text-white sm:text-4xl">
+            Round {result.config.roundNumber} Results
+          </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid gap-4 md:grid-cols-[1.2fr_1fr]">
+          <div className="grid gap-5 md:grid-cols-[1.2fr_1fr]">
             <div className="space-y-2">
               {sortedByRound.slice(0, 5).map((competitor, index) => (
                 <div
                   key={competitor.id}
-                  className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-800/60 px-3 py-2"
+                  className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-800/60 px-4 py-3"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="w-5 text-xs text-slate-400">#{index + 1}</span>
+                    <span className="w-6 text-sm text-slate-400">#{index + 1}</span>
                     <span
-                      className="h-2.5 w-2.5 rounded-full"
+                      className="h-3 w-3 rounded-full"
                       style={{ backgroundColor: competitor.color }}
                     />
-                    <span className="text-sm text-slate-100">{competitor.name}</span>
+                    <span className="text-base text-slate-100">{competitor.name}</span>
                   </div>
-                  <span className="text-sm font-semibold text-cyan-200">{roundScores[competitor.id] ?? 0}</span>
+                  <span className="text-lg font-semibold text-cyan-200">{roundScores[competitor.id] ?? 0}</span>
                 </div>
               ))}
 
               <div className="rounded-lg border border-rose-300/35 bg-rose-500/10 p-3">
                 {eliminated.length > 0 ? (
-                  <p className="text-sm text-rose-100">
+                  <p className="text-base text-rose-100">
                     Eliminated: {eliminated.map((player) => player.name).join(", ")}
                   </p>
                 ) : (
-                  <p className="text-sm text-slate-300">No eliminations this round.</p>
+                  <p className="text-base text-slate-300">No eliminations this round.</p>
                 )}
               </div>
             </div>
@@ -72,7 +74,7 @@ export function RoundResults({ result, competitors, eliminated, onContinue }: Ro
             />
           </div>
 
-          <div className="mt-5 flex justify-end">
+          <div className="mt-6 flex justify-center">
             <Button onClick={onContinue}>Continue</Button>
           </div>
         </CardContent>

@@ -5,20 +5,57 @@ export interface AudioManager {
   play: (cue: SoundCue) => void;
 }
 
+interface CueConfig {
+  frequencies: number[];
+  duration: number;
+  type: OscillatorType;
+  volume: number;
+}
+
 function getCueConfig(cue: SoundCue) {
   switch (cue) {
     case "score":
-      return { frequency: 660, duration: 0.09, type: "triangle" as OscillatorType };
+      return {
+        frequencies: [620, 760],
+        duration: 0.12,
+        type: "sine" as OscillatorType,
+        volume: 0.024
+      } satisfies CueConfig;
     case "miss":
-      return { frequency: 220, duration: 0.1, type: "sawtooth" as OscillatorType };
+      return {
+        frequencies: [280],
+        duration: 0.12,
+        type: "triangle" as OscillatorType,
+        volume: 0.016
+      } satisfies CueConfig;
     case "elimination":
-      return { frequency: 140, duration: 0.25, type: "square" as OscillatorType };
+      return {
+        frequencies: [170, 130],
+        duration: 0.24,
+        type: "triangle" as OscillatorType,
+        volume: 0.022
+      } satisfies CueConfig;
     case "round-intro":
-      return { frequency: 540, duration: 0.13, type: "triangle" as OscillatorType };
+      return {
+        frequencies: [420, 560],
+        duration: 0.18,
+        type: "sine" as OscillatorType,
+        volume: 0.02
+      } satisfies CueConfig;
     case "clutch":
-      return { frequency: 90, duration: 0.28, type: "sine" as OscillatorType };
+      return {
+        frequencies: [110, 140],
+        duration: 0.26,
+        type: "sine" as OscillatorType,
+        volume: 0.024
+      } satisfies CueConfig;
     default:
-      return { frequency: 440, duration: 0.12, type: "sine" as OscillatorType };
+      return {
+        frequencies: [440],
+        duration: 0.12,
+        type: "sine" as OscillatorType,
+        volume: 0.018
+      } satisfies CueConfig;
   }
 }
 
@@ -34,6 +71,7 @@ export function createAudioManager(): AudioManager {
   }
 
   const ctx = new AudioCtx();
+  const lastPlayedAt: Partial<Record<SoundCue, number>> = {};
 
   return {
     enabled: true,
@@ -42,22 +80,32 @@ export function createAudioManager(): AudioManager {
         void ctx.resume();
       }
 
-      const { frequency, duration, type } = getCueConfig(cue);
+      const nowMs = performance.now();
+      const minGapMs = cue === "score" ? 75 : 120;
+
+      if (lastPlayedAt[cue] && nowMs - lastPlayedAt[cue] < minGapMs) {
+        return;
+      }
+
+      lastPlayedAt[cue] = nowMs;
+
+      const { frequencies, duration, type, volume } = getCueConfig(cue);
       const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
       const gain = ctx.createGain();
 
-      osc.type = type;
-      osc.frequency.setValueAtTime(frequency, now);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.08, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-      osc.connect(gain);
       gain.connect(ctx.destination);
 
-      osc.start(now);
-      osc.stop(now + duration + 0.02);
+      frequencies.forEach((frequency, index) => {
+        const osc = ctx.createOscillator();
+        osc.type = type;
+        osc.frequency.setValueAtTime(frequency, now + index * 0.03);
+        osc.connect(gain);
+        osc.start(now + index * 0.03);
+        osc.stop(now + duration + 0.03);
+      });
     }
   };
 }

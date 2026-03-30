@@ -75,64 +75,55 @@ export const tennisGame: SportDefinition<TennisState> = {
     }
 
     const racketY = input.height * 0.82;
-
-    if (input.input.actionPressed) {
-      let bestIndex = -1;
-      let bestDistance = Number.POSITIVE_INFINITY;
-
-      state.balls.forEach((ball, index) => {
-        const distance = Math.abs(ball.y - racketY) + Math.abs(ball.x - state.playerX) * 0.55;
-        if (distance < bestDistance) {
-          bestDistance = distance;
-          bestIndex = index;
-        }
-      });
-
-      const ball = bestIndex >= 0 ? state.balls[bestIndex] : undefined;
-
-      if (
-        ball &&
-        circleHitsCircle(ball.x, ball.y, ball.radius * input.tuning.ballScale, state.playerX, racketY, 58)
-      ) {
-        const timingError = Math.abs(ball.y - racketY);
-        const perfect = timingError <= 16;
-        state.streak += 1;
-        state.multiplier = 1 + Math.min(3, Math.floor(state.streak / 4)) * 0.25;
-
-        let points = perfect ? 3 : 2;
-        points = Math.round(points * state.multiplier);
-        scoreDelta += points;
-        pulse = Math.max(pulse, perfect ? 0.84 : 0.66);
-
-        input.pushEvent({
-          type: perfect ? "bonus" : "score",
-          text: perfect ? "Perfect return" : "Return",
-          value: points,
-          impact: perfect ? 0.82 : 0.68
-        });
-
-        state.balls.splice(bestIndex, 1);
-      } else {
-        state.streak = 0;
-        state.multiplier = 1;
-        input.pushEvent({
-          type: "miss",
-          text: "Missed timing",
-          impact: 0.35
-        });
-      }
-
-      state.swingPulse = 0.3;
-    }
+    const survivedBalls: TennisBall[] = [];
+    let dropped = 0;
 
     state.balls.forEach((ball) => {
       integrateBall(ball, input.dt, input.tuning.gravity * 0.05);
       ball.vx *= 0.998;
+
+      const hitPaddle = circleHitsCircle(
+        ball.x,
+        ball.y,
+        ball.radius * input.tuning.ballScale,
+        state.playerX,
+        racketY,
+        58
+      );
+
+      if (hitPaddle) {
+        const timingError = Math.abs(ball.y - racketY);
+        const perfect = timingError <= 18;
+        const smashBoost = input.input.actionPressed && timingError <= 24 ? 1 : 0;
+
+        state.streak += 1;
+        state.multiplier = 1 + Math.min(3, Math.floor(state.streak / 4)) * 0.25;
+
+        let points = perfect ? 3 : 2;
+        points += smashBoost;
+        points = Math.round(points * state.multiplier);
+        scoreDelta += points;
+        pulse = Math.max(pulse, perfect ? 0.84 : 0.68);
+        state.swingPulse = 0.3;
+
+        input.pushEvent({
+          type: perfect || smashBoost > 0 ? "bonus" : "score",
+          text: smashBoost > 0 ? "Smash return" : perfect ? "Perfect return" : "Return",
+          value: points,
+          impact: perfect || smashBoost > 0 ? 0.82 : 0.68
+        });
+        return;
+      }
+
+      if (ball.y >= input.height + 40) {
+        dropped += 1;
+        return;
+      }
+
+      survivedBalls.push(ball);
     });
 
-    const before = state.balls.length;
-    state.balls = state.balls.filter((ball) => ball.y < input.height + 40);
-    const dropped = before - state.balls.length;
+    state.balls = survivedBalls;
 
     if (dropped > 0) {
       state.streak = 0;

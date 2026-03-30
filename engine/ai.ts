@@ -21,6 +21,13 @@ const SPORT_WEIGHTS: Record<SportType, { accuracy: number; reaction: number; agg
   dodgeball: { accuracy: 0.18, reaction: 0.38, aggression: 0.25, consistency: 0.19 }
 };
 
+const SPORT_BASE_PACE: Record<SportType, number> = {
+  basketball: 0.86,
+  soccer: 0.78,
+  tennis: 0.93,
+  dodgeball: 0.72
+};
+
 function modifierAffinity(archetype: Competitor["archetype"], modifier: ChaosModifierType) {
   if (archetype === "chaos-lover") {
     return 0.12;
@@ -68,6 +75,7 @@ export function buildAIRuntime(
   }
 ): AIRuntime[] {
   const weight = SPORT_WEIGHTS[options.sport];
+  const sportBasePace = SPORT_BASE_PACE[options.sport];
 
   return aiPlayers.map((competitor, index) => {
     const rng = seededRandom(options.seed + (index + 1) * 997 + options.roundNumber * 113);
@@ -89,16 +97,25 @@ export function buildAIRuntime(
       comebackBoost +
       clutchBonus;
 
-    const volatility = 0.88 + rng() * 0.22;
-    const roundRamp = 1 + options.roundNumber * 0.035;
-    const pace = clamp(2.15 + paceSkill * 4.3, 1.8, 8.9) * volatility * roundRamp;
+    const volatility = 0.9 + rng() * 0.16;
+    const roundRamp = 1 + options.roundNumber * 0.015;
+    const difficultyCurve =
+      options.roundNumber <= 2 ? 0.84 : options.roundNumber <= 4 ? 0.92 : 1;
+    const clutchPressure = options.clutchMode ? 1.06 : 1;
+    const paceFromSkill = sportBasePace * (0.74 + paceSkill * 0.62);
+    const pace =
+      clamp(paceFromSkill, 0.42, 1.45) *
+      volatility *
+      roundRamp *
+      difficultyCurve *
+      clutchPressure;
 
     return {
       id: competitor.id,
       score: 0,
       scoreBank: 0,
       pace,
-      burstTimer: 0.8 + rng() * 1.2,
+      burstTimer: 1.9 + rng() * 2.3,
       reaction: competitor.skill.reaction,
       aggression: competitor.skill.aggression,
       consistency: competitor.skill.consistency,
@@ -119,7 +136,7 @@ export function updateAIRuntime(
   }) => void
 ) {
   runtime.forEach((bot) => {
-    const consistencyNoise = 0.9 + bot.rng() * (0.18 + (1 - bot.consistency) * 0.12);
+    const consistencyNoise = 0.92 + bot.rng() * (0.12 + (1 - bot.consistency) * 0.08);
     bot.scoreBank += bot.pace * dt * consistencyNoise;
 
     if (bot.scoreBank >= 1) {
@@ -131,22 +148,22 @@ export function updateAIRuntime(
     bot.burstTimer -= dt;
 
     if (bot.burstTimer <= 0) {
-      const burstChance = clamp(0.44 + bot.reaction * 0.24 + bot.aggression * 0.1, 0.25, 0.9);
+      const burstChance = clamp(0.22 + bot.reaction * 0.14 + bot.aggression * 0.06, 0.15, 0.52);
 
       if (bot.rng() <= burstChance) {
-        const points = 2 + Math.floor(bot.rng() * 3);
+        const points = 1 + Math.floor(bot.rng() * 2) + (bot.rng() < 0.18 ? 1 : 0);
         bot.score += points;
 
         pushEvent({
-          type: points >= 4 ? "bonus" : "score",
+          type: points >= 3 ? "bonus" : "score",
           actorId: bot.id,
-          text: points >= 4 ? "AI highlight play" : "AI scoring burst",
+          text: points >= 3 ? "AI highlight play" : "AI scoring run",
           value: points,
-          impact: points >= 4 ? 0.76 : 0.61
+          impact: points >= 3 ? 0.72 : 0.58
         });
       }
 
-      bot.burstTimer = 0.75 + bot.rng() * 1.3;
+      bot.burstTimer = 1.9 + bot.rng() * 2.5;
     }
   });
 }

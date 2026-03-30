@@ -57,7 +57,7 @@ export function GameShell() {
 
   const startTournament = useCallback(() => {
     resetTournament();
-    setPhase("tutorial");
+    setPhase("round-intro");
     setHowToPlay(false);
   }, [resetTournament, setHowToPlay, setPhase]);
 
@@ -189,7 +189,13 @@ export function GameShell() {
   const tick = latestTick;
 
   return (
-    <main className="min-h-screen px-4 py-6 sm:px-6 lg:px-10">
+    <main
+      className={
+        phase === "landing"
+          ? "flex min-h-screen items-center justify-center px-4 sm:px-6 lg:px-10"
+          : "min-h-screen px-4 py-6 sm:px-6 lg:px-10"
+      }
+    >
       <div className="mx-auto w-full max-w-7xl">
         <AnimatePresence mode="wait">
           {phase === "landing" ? (
@@ -198,18 +204,18 @@ export function GameShell() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              className="relative overflow-hidden rounded-3xl border border-slate-600/60 bg-slate-900/70 p-8 sm:p-12"
+              className="relative mx-auto flex min-h-[74vh] w-full max-w-6xl flex-col justify-center overflow-hidden rounded-3xl border border-slate-600/60 bg-slate-900/70 p-10 text-center sm:min-h-[78vh] sm:p-14 lg:p-16"
             >
               <div className="absolute -right-24 -top-24 h-64 w-64 rounded-full bg-cyan-400/20 blur-3xl" />
               <div className="absolute -bottom-24 -left-10 h-72 w-72 rounded-full bg-orange-500/20 blur-3xl" />
 
-              <p className="text-xs uppercase tracking-[0.22em] text-cyan-200">Hackathon Tournament Game</p>
-              <h1 className="mt-2 max-w-3xl text-5xl font-semibold leading-tight text-white sm:text-6xl">
+              <p className="text-sm uppercase tracking-[0.22em] text-cyan-200 sm:text-base">Hackathon Tournament Game</p>
+              <h1 className="mx-auto mt-3 max-w-4xl text-6xl font-semibold leading-tight text-white sm:text-7xl">
                 {GAME_TITLE}
               </h1>
-              <p className="mt-4 max-w-2xl text-lg text-slate-200">{GAME_SUBTITLE}</p>
+              <p className="mx-auto mt-5 max-w-3xl text-xl text-slate-200">{GAME_SUBTITLE}</p>
 
-              <div className="mt-8 flex flex-wrap gap-3">
+              <div className="mt-9 flex flex-wrap justify-center gap-3">
                 <Button size="lg" onClick={startTournament}>
                   Start Tournament
                 </Button>
@@ -218,7 +224,7 @@ export function GameShell() {
                 </Button>
               </div>
 
-              <div className="mt-10 grid gap-3 sm:grid-cols-3">
+              <div className="mx-auto mt-12 grid max-w-5xl gap-3 sm:grid-cols-3">
                 <Card className="bg-slate-900/75">
                   <CardHeader className="pb-2">
                     <CardTitle className="flex items-center gap-2 text-base">
@@ -337,7 +343,12 @@ export function GameShell() {
           ) : null}
 
           {phase === "round-results" && latestResult ? (
-            <motion.section key="round-results" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <motion.section
+              key="round-results"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="flex min-h-[74vh] items-center justify-center"
+            >
               <RoundResults
                 result={latestResult}
                 competitors={competitors}
@@ -348,7 +359,12 @@ export function GameShell() {
           ) : null}
 
           {phase === "elimination" ? (
-            <motion.section key="elimination" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <motion.section
+              key="elimination"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="flex min-h-[74vh] items-center justify-center"
+            >
               <EliminationScene players={lastEliminated} onContinue={advanceRound} />
             </motion.section>
           ) : null}
@@ -358,10 +374,10 @@ export function GameShell() {
               key="finished"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mx-auto max-w-4xl space-y-4 rounded-3xl border border-amber-400/35 bg-slate-900/84 p-8"
+              className="mx-auto flex min-h-[74vh] w-full max-w-5xl flex-col justify-center space-y-5 rounded-3xl border border-amber-400/35 bg-slate-900/84 p-9 text-center"
             >
-              <p className="text-xs uppercase tracking-[0.2em] text-amber-200">Tournament Complete</p>
-              <h2 className="text-4xl font-semibold text-white sm:text-5xl">{champion?.name ?? "Champion"} wins the Chaos Cup</h2>
+              <p className="text-base uppercase tracking-[0.2em] text-amber-200">Tournament Complete</p>
+              <h2 className="text-5xl font-semibold text-white sm:text-6xl">{champion?.name ?? "Champion"} wins the Chaos Cup</h2>
 
               <div className="grid gap-3 sm:grid-cols-3">
                 <Card className="bg-slate-900/70">
@@ -392,7 +408,7 @@ export function GameShell() {
 
               <Leaderboard competitors={competitors} title="Final Standings" highlightId={championId} />
 
-              <div className="flex gap-3">
+              <div className="flex justify-center gap-3">
                 <Button onClick={startTournament}>Play Again</Button>
                 <Button variant="secondary" onClick={() => setPhase("landing")}>Back to Landing</Button>
               </div>

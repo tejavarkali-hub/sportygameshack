@@ -18,7 +18,7 @@ export const MODIFIER_ROTATION: ChaosModifierType[] = [
   "tiny-target",
   "invisible-ball-flicker",
   "slippery-floor",
-  "reverse-controls",
+  "low-gravity",
   "giant-ball",
   "sudden-death-timer"
 ];
@@ -117,7 +117,7 @@ export const MODIFIER_META: Record<ChaosModifierType, ModifierMeta> = {
   }
 };
 
-export const BASE_ROUND_DURATION = 24;
+export const BASE_ROUND_DURATION = 30;
 
 export function buildRounds(seed: number): RoundConfig[] {
   const rounds = ELIMINATION_PLAN.map((eliminations, index) => {

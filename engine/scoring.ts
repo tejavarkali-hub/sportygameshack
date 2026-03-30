@@ -38,7 +38,9 @@ function adjustedScore(
   );
 
   const comebackBonus = competitor.comebackBoost * 0.3;
-  const multiplier = 1 + perkBonus + comebackBonus;
+  const humanMomentumBonus = competitor.isHuman ? (options.clutchMode ? 0.03 : 0.08) : 0;
+  const humanUnderdogBonus = competitor.isHuman && competitor.rank >= 5 ? 0.04 : 0;
+  const multiplier = 1 + perkBonus + comebackBonus + humanMomentumBonus + humanUnderdogBonus;
 
   return Math.max(0, Math.round(rawScore * multiplier));
 }

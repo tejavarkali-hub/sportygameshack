@@ -20,19 +20,20 @@ interface BasketballState {
 
 function createShot(
   playerX: number,
+  hoopX: number,
   charge: number,
   tuningScale: number,
-  width: number,
   height: number
 ): Shot {
   const originY = height * 0.82;
-  const targetBias = (playerX - width * 0.5) * 0.08;
-  const speed = (560 + 260 * charge) * tuningScale;
+  const horizontalBias = clamp((hoopX - playerX) * (0.95 + charge * 0.35), -360, 360);
+  const speedModifier = 0.95 + (tuningScale - 1) * 0.4;
+  const speed = (860 + 280 * charge) * speedModifier;
 
   return {
     x: playerX,
     y: originY,
-    vx: targetBias,
+    vx: horizontalBias,
     vy: -speed,
     radius: 11 * (0.95 + charge * 0.12),
     resolved: false
@@ -84,9 +85,9 @@ export const basketballGame: SportDefinition<BasketballState> = {
       state.shots.push(
         createShot(
           state.playerX,
+          state.hoopX,
           state.charge,
           input.tuning.speedMultiplier,
-          input.width,
           input.height
         )
       );
